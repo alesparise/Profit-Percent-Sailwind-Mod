@@ -62,6 +62,7 @@ namespace ProfitPercent
             //Assign vanilla columns references
             GetVanillaColumns(detailsUI);
             AddModColumns(detailsUI);
+            LayoutTradeTable(__instance, detailsUI);
             DisableUnusedUI(detailsUI);
 
             //Cache port production values
@@ -225,33 +226,27 @@ namespace ProfitPercent
             
             islandNames = detailsUI.GetChild(2).GetComponent<TextMesh>();
             islandNames.characterSize = charSize;
-            Move(islandNames.transform, 0.23f);
+            Move(islandNames.transform, 0.31f);
 
             buyColumn = detailsUI.GetChild(3).GetComponent<TextMesh>();
             buyColumn.characterSize = charSize;
-            Move(buyColumn.transform, -0.11f);
             goodName = detailsUI.GetChild(6).GetComponent<TextMesh>();
 
             sellColumn = detailsUI.GetChild(7).GetComponent<TextMesh>();
             sellColumn.characterSize = charSize;
-            Move(sellColumn.transform, -0.27f);
 
             //header
             header = detailsUI.GetChild(8).GetComponent<TextMesh>();
             header.characterSize = 0.85f;
-            header.text = "days ago  P.    buy     sell     profit      %    p. pound";
 
             profitColumn = detailsUI.GetChild(9).GetComponent<TextMesh>();
             profitColumn.characterSize = charSize;
-            Move(profitColumn.transform, -0.45f);
 
             daysAgo = detailsUI.GetChild(11).GetComponent<TextMesh>();
             daysAgo.characterSize = charSize;
-            Move(daysAgo.transform, 0.133f);
 
             //table lines
             tabLines = detailsUI.GetChild(13).GetComponent<TextMesh>();
-            tabLines.text = "        |   |       |       |        |       |";
 
             horizontalLine = detailsUI.GetChild(14).GetComponent<TextMesh>();
             Move(horizontalLine.transform, -0.94f);
@@ -266,17 +261,14 @@ namespace ProfitPercent
             productionText = Object.Instantiate(buyColumn, detailsUI);
             productionText.name = "productionText";
             productionText.characterSize = charSize;
-            Move(productionText.transform, 0.050f);
 
             percentText = Object.Instantiate(buyColumn, detailsUI);
             percentText.name = "percentText";
             percentText.characterSize = charSize;
-            Move(percentText.transform, -0.61f);
 
             perPoundText = Object.Instantiate(buyColumn, detailsUI);
             perPoundText.name = "perPoundText";
             perPoundText.characterSize = charSize;
-            Move(perPoundText.transform, -0.78f);
 
             //best deals sections
             bdBestDeals = Object.Instantiate(buyColumn, detailsUI);
@@ -319,6 +311,58 @@ namespace ProfitPercent
             Move(highlightBar.transform, 0.64f, 0.622f);
             highlightBar.anchor = TextAnchor.MiddleLeft;
         }
+        private static void LayoutTradeTable(EconomyUI economy, Transform detailsUI)
+        {
+            // Newer versions also draw a vanilla percentage beneath the mod's columns.
+            var vanillaPercent = AccessTools.Field(typeof(EconomyUI), "textProfitPercent")?.GetValue(economy) as TextMesh;
+            if (vanillaPercent != null)
+                vanillaPercent.gameObject.SetActive(false);
+
+            // The book's local X axis runs right to left. Use the same cell edges
+            // for headings, dividers and values instead of padding with spaces.
+            TextMesh[] columns = { daysAgo, productionText, buyColumn, sellColumn, profitColumn, percentText, perPoundText };
+            string[] labels = { "days", "P.", "buy", "sell", "profit", "%", "p. pound" };
+            float[] edges = { 0.26f, 0.15f, 0.07f, -0.10f, -0.27f, -0.46f, -0.64f, -0.86f };
+            for (int i = 0; i < columns.Length; i++)
+            {
+                float center = (edges[i] + edges[i + 1]) / 2f;
+                CenterText(columns[i], center);
+
+                TextMesh label = i == 0 ? header : Object.Instantiate(header, detailsUI);
+                label.text = labels[i];
+                CenterText(label, center);
+
+                // The book already separates port names from the days column.
+                if (i == 0) continue;
+
+                TextMesh divider = i == 1 ? tabLines : Object.Instantiate(tabLines, detailsUI);
+                divider.text = "|";
+                CenterText(divider, edges[i]);
+            }
+        }
+
+        private static void CenterText(TextMesh mesh, float x)
+        {
+            // Keep the original vertical anchor for multiline rows and stretched rules.
+            switch (mesh.anchor)
+            {
+                case TextAnchor.UpperLeft:
+                case TextAnchor.UpperRight:
+                    mesh.anchor = TextAnchor.UpperCenter;
+                    break;
+                case TextAnchor.MiddleLeft:
+                case TextAnchor.MiddleRight:
+                    mesh.anchor = TextAnchor.MiddleCenter;
+                    break;
+                case TextAnchor.LowerLeft:
+                case TextAnchor.LowerRight:
+                    mesh.anchor = TextAnchor.LowerCenter;
+                    break;
+            }
+            mesh.alignment = TextAlignment.Center;
+            Move(mesh.transform, x);
+        }
+
         private static void DisableUnusedUI(Transform detailsUI)
         {   //disables the vanilla highlight bar since it's not used
             detailsUI.Find("highlight (parent)").gameObject.SetActive(false);
