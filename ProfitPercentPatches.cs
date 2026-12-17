@@ -322,7 +322,7 @@ namespace ProfitPercent
             // for headings, dividers and values instead of padding with spaces.
             TextMesh[] columns = { daysAgo, productionText, buyColumn, sellColumn, profitColumn, percentText, perPoundText };
             string[] labels = { "days", "P.", "buy", "sell", "profit", "%", "p. pound" };
-            float[] edges = { 0.29f, 0.15f, 0.07f, -0.10f, -0.27f, -0.46f, -0.64f, -0.86f };
+            float[] edges = { 0.26f, 0.15f, 0.07f, -0.10f, -0.27f, -0.46f, -0.64f, -0.86f };
             for (int i = 0; i < columns.Length; i++)
             {
                 float center = (edges[i] + edges[i + 1]) / 2f;
@@ -332,7 +332,10 @@ namespace ProfitPercent
                 label.text = labels[i];
                 CenterText(label, center);
 
-                TextMesh divider = i == 0 ? tabLines : Object.Instantiate(tabLines, detailsUI);
+                // The book already separates port names from the days column.
+                if (i == 0) continue;
+
+                TextMesh divider = i == 1 ? tabLines : Object.Instantiate(tabLines, detailsUI);
                 divider.text = "|";
                 CenterText(divider, edges[i]);
             }
